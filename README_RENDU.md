@@ -17,7 +17,11 @@ L’API tourne sur `http://localhost:3002`. Le `README.md` explique comment cré
 
 ## Choix techniques
 
-Le personnel peut faire avancer une commande d’une étape et voir celles qui sont encore à préparer. Les routes vérifient les droits, le service vérifie le changement de statut et le repository s’occupe de SQLite avec des requêtes paramétrées. Les tests tournent sur une base temporaire.
+- **Accès.** Les deux routes réutilisent les vérifications déjà en place. Le middleware vérifie le jeton, puis réserve l’accès aux employés et aux administrateurs.
+- **Changement de statut.** Sur `PATCH /api/commandes/:id/statut`, le contrôleur transmet l’identifiant de la commande et le JSON au service. Le service utilise `StatutCommande` pour vérifier que la demande suit bien l’ordre `en_attente → en_preparation → prete → livree`. Le repository enregistre le statut dans SQLite et la route renvoie la commande complète.
+- **File de préparation.** Sur `GET /api/commandes/a-preparer`, le repository sélectionne les commandes `en_attente` et `en_preparation` par identifiant croissant. Il réutilise la lecture des commandes pour garder le même format JSON. Une file vide renvoie `[]`.
+
+Les requêtes SQL utilisent des paramètres `?` pour passer les valeurs, comme les identifiants et les statuts. Les tests tournent sur une base SQLite temporaire et relisent le statut après une mise à jour.
 
 ## Difficultés
 
