@@ -17,11 +17,21 @@ L’API tourne sur `http://localhost:3002`. Le `README.md` explique comment cré
 
 ## Choix techniques
 
-- **Accès.** Les deux routes réutilisent les vérifications déjà en place. Le middleware vérifie le jeton, puis réserve l’accès aux employés et aux administrateurs.
-- **Changement de statut.** Sur `PATCH /api/commandes/:id/statut`, le contrôleur transmet l’identifiant de la commande et le JSON au service. Le service utilise `StatutCommande` pour vérifier que la demande suit bien l’ordre `en_attente → en_preparation → prete → livree`. Le repository enregistre le statut dans SQLite et la route renvoie la commande complète.
-- **File de préparation.** Sur `GET /api/commandes/a-preparer`, le repository sélectionne les commandes `en_attente` et `en_preparation` par identifiant croissant. Il réutilise la lecture des commandes pour garder le même format JSON. Une file vide renvoie `[]`.
+**Trajet d’une requête**
 
-Les requêtes SQL utilisent des paramètres `?` pour passer les valeurs, comme les identifiants et les statuts. Les tests tournent sur une base SQLite temporaire et relisent le statut après une mise à jour.
+Route et droits → contrôleur → service → repository → SQLite
+
+| Partie | Comment ça marche |
+| --- | --- |
+| Accès | `requireAuth` vérifie le jeton → `requireRole` réserve les deux routes aux employés et aux admins. Jeton absent ou invalide → `401`. Étudiant → `403`. |
+| Changer le statut | `PATCH /api/commandes/:id/statut` → identifiant dans l’URL, champ `statut` seul dans le JSON → le service valide les données et l’étape suivante → mise à jour dans SQLite → `200` avec la commande complète. |
+| Afficher la file | `GET /api/commandes/a-preparer` → SQLite filtre `en_attente` et `en_preparation`, puis trie par `id` croissant → le repository renvoie les commandes au format habituel. File vide → `[]`. |
+| Lire et écrire en base | Le repository passe les identifiants et les statuts aux requêtes SQL avec des paramètres `?`. Le `PATCH` modifie seulement la colonne `statut`. |
+| Vérifier le résultat | Tests HTTP sur une base SQLite temporaire. Une seconde connexion relit le statut enregistré. |
+
+**Ordre des statuts dans le service**
+
+`en_attente` → `en_preparation` → `prete` → `livree`. Le service utilise les valeurs de `StatutCommande`. Saut, retour ou répétition → `409`.
 
 ## Difficultés
 
