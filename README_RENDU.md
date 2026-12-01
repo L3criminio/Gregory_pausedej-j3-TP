@@ -2,26 +2,31 @@
 
 ## Installation
 
-Dans le dossier qui contient `package.json`, utiliser Node.js 24 ou une version compatible, puis lancer `npm install`. Copier `.env.example` vers `.env` et remplacer `JWT_SECRET` par la valeur générée avec cette commande.
+Avec Node.js 24 ou 26, ouvre un terminal dans le dossier du projet et lance `npm install`. Mets le fichier `.env` fourni à côté de `package.json`. Si tu pars de `.env.example`, copie-le sous le nom `.env` et remplace `JWT_SECRET` par la valeur générée avec cette commande.
 
 ```sh
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Lancer `npm run db:init`, puis `npm run dev`. L’API écoute par défaut sur le port 3002. Le `README.md` indique comment créer un compte du personnel avec `npm run staff:create`. Lancer `npm test` pour vérifier le projet.
+```sh
+npm run db:init
+npm run dev
+```
+
+L’API tourne sur `http://localhost:3002`. Le `README.md` explique comment créer un compte du personnel pour essayer les requêtes de `requests_TP.http`. Pour lancer les tests, tape `npm test` dans un autre terminal.
 
 ## Choix techniques
 
-Les routes réutilisent les droits du personnel. Le service des commandes vérifie les transitions et le repository utilise des requêtes SQL paramétrées. Les tests utilisent une base SQLite temporaire.
+Le personnel peut faire avancer une commande d’une étape et voir celles qui sont encore à préparer. Les routes vérifient les droits, le service vérifie le changement de statut et le repository s’occupe de SQLite avec des requêtes paramétrées. Les tests tournent sur une base temporaire.
 
 ## Difficultés
 
-Deux demandes rapprochées peuvent viser la même commande. Une transaction SQLite regroupe la lecture du statut, la vérification de la transition et son enregistrement.
+Le point délicat, c’est quand deux personnes demandent le même changement en même temps. La lecture et la mise à jour se font dans une seule transaction SQLite. La deuxième demande voit donc le statut à jour et reçoit `409` si elle répète la même étape.
 
 ## Limites
 
-Le parcours se termine à `livree`. L’annulation est hors du périmètre du TP.
+Le parcours s’arrête à `livree`. L’annulation est hors du TP.
 
 ## Usage de l’IA
 
-ChatGPT a aidé à comprendre le projet et a rédigé les ajouts au code, les tests, les requêtes et la documentation. La vérification a été faite avec `npm test`.
+J’ai utilisé Codex pour comprendre l’exercice et générer les ajouts au code, les tests, les requêtes d’exemple et la documentation. Les 9 tests passent avec `npm test`.
