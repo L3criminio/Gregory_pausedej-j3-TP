@@ -2,6 +2,13 @@ import { HttpError } from "../errors/HttpError.js";
 import { Role } from "../enums/Role.js";
 import { StatutCommande } from "../enums/StatutCommande.js";
 
+const parcours = [
+  StatutCommande.EN_ATTENTE,
+  StatutCommande.EN_PREPARATION,
+  StatutCommande.PRETE,
+  StatutCommande.LIVREE,
+];
+
 export class CommandesService {
   constructor(repo, platsRepo, transaction) {
     this.repo = repo;
@@ -15,6 +22,33 @@ export class CommandesService {
 
   getMiennes = (userId) => {
     return this.repo.getAllByUserId(userId);
+  };
+
+  changerStatut = (rawId, body) => {
+    const id = Number(rawId);
+    if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id <= 0) {
+      throw new HttpError(400, "Identifiant invalide");
+    }
+
+    const statut = body?.statut;
+    if (Object.keys(body ?? {}).length !== 1 || !parcours.includes(statut)) {
+      throw new HttpError(400, "Statut invalide");
+    }
+
+    return this.transaction(() => {
+      const commande = this.repo.getOneById(id);
+      if (!commande) {
+        throw new HttpError(404, "Commande introuvable");
+      }
+
+      const position = parcours.indexOf(commande.statut);
+      if (position === -1 || parcours[position + 1] !== statut) {
+        throw new HttpError(409, "Transition de statut interdite");
+      }
+
+      this.repo.updateStatut(id, statut);
+      return this.repo.getOneById(id);
+    });
   };
 
   getOneById = (rawId, user) => {

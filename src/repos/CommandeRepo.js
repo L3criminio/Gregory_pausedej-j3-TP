@@ -64,6 +64,10 @@ export class CommandeRepo {
     };
   };
 
+  updateStatut = (id, statut) => {
+    db.prepare("UPDATE commandes SET statut = ? WHERE id = ?").run(statut, id);
+  };
+
   storeOne = (commande) => {
     const result = db
       .prepare(

@@ -17,13 +17,15 @@ const commandesRep = new CommandeRepo();
 const commandServ = new CommandesService(commandesRep, platsRep, transaction);
 
 const controller = new CommandesController(commandServ);
+const reserveAuPersonnel = authMiddleware.requireRole(Role.EMPLOYE, Role.ADMIN);
 
 commandesRouter.use(authMiddleware.requireAuth);
 
 // Les routes statiques doivent précéder /:id.
 commandesRouter.get("/miennes", controller.getMiennes);
-commandesRouter.get("/", authMiddleware.requireRole(Role.EMPLOYE, Role.ADMIN), controller.getAll);
+commandesRouter.get("/", reserveAuPersonnel, controller.getAll);
 commandesRouter.get("/:id", controller.getOneById);
 commandesRouter.post("/", authMiddleware.requireRole(Role.ETUDIANT), controller.createCommande);
+commandesRouter.patch("/:id/statut", reserveAuPersonnel, controller.changerStatut);
 
 export default commandesRouter;
