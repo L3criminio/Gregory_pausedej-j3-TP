@@ -33,4 +33,4 @@ Le parcours s’arrête à `livree`. L’annulation est hors du TP.
 
 ## Usage de l’IA
 
-J’ai utilisé Codex pour comprendre l’exercice et générer les ajouts au code, les tests, les requêtes d’exemple et la documentation. Les 9 tests passent avec `npm test`.
+Codex m'a aidé à comprendre le TP en m'expliquant ce qui était attendu, codex m'a aussi guidé dans la compréhension des tâches à réaliser
