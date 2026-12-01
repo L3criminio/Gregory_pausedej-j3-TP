@@ -1,0 +1,70 @@
+@base = http://localhost:3002
+@etudiantToken = COLLER_TOKEN_ETUDIANT
+@personnelToken = COLLER_TOKEN_PERSONNEL
+@commandeId = 1
+@commandeInconnueId = 999999
+
+### Préparer une commande en_attente avec requests.http, puis reporter son ID
+
+### File de préparation — 200, la commande en attente apparaît
+GET {{base}}/api/commandes/a-preparer
+Authorization: Bearer {{personnelToken}}
+
+### Sans jeton — 401
+PATCH {{base}}/api/commandes/{{commandeId}}/statut
+Content-Type: application/json
+
+{"statut":"en_preparation"}
+
+### Étudiant connecté — 403
+PATCH {{base}}/api/commandes/{{commandeId}}/statut
+Authorization: Bearer {{etudiantToken}}
+Content-Type: application/json
+
+{"statut":"en_preparation"}
+
+### Statut refusé — 400
+PATCH {{base}}/api/commandes/{{commandeId}}/statut
+Authorization: Bearer {{personnelToken}}
+Content-Type: application/json
+
+{"statut":"annulee"}
+
+### Commande inconnue — 404
+PATCH {{base}}/api/commandes/{{commandeInconnueId}}/statut
+Authorization: Bearer {{personnelToken}}
+Content-Type: application/json
+
+{"statut":"en_preparation"}
+
+### Saut de en_attente à prete — 409
+PATCH {{base}}/api/commandes/{{commandeId}}/statut
+Authorization: Bearer {{personnelToken}}
+Content-Type: application/json
+
+{"statut":"prete"}
+
+### Démarrer la préparation — 200, la commande passe à en_preparation
+PATCH {{base}}/api/commandes/{{commandeId}}/statut
+Authorization: Bearer {{personnelToken}}
+Content-Type: application/json
+
+{"statut":"en_preparation"}
+
+### Terminer la préparation — 200, la commande passe à prete
+PATCH {{base}}/api/commandes/{{commandeId}}/statut
+Authorization: Bearer {{personnelToken}}
+Content-Type: application/json
+
+{"statut":"prete"}
+
+### File de préparation — 200, la commande prête a quitté la file
+GET {{base}}/api/commandes/a-preparer
+Authorization: Bearer {{personnelToken}}
+
+### Livrer la commande — 200, la commande passe à livree
+PATCH {{base}}/api/commandes/{{commandeId}}/statut
+Authorization: Bearer {{personnelToken}}
+Content-Type: application/json
+
+{"statut":"livree"}
