@@ -33,4 +33,4 @@ Le parcours s’arrête à `livree`. L’annulation est hors du TP.
 
 ## Usage de l’IA
 
-Codex m'a aidé à comprendre le TP en m'expliquant ce qui était attendu, codex m'a aussi guidé dans la compréhension des tâches à réaliser
+Codex m'a aidé à comprendre le TP en m'expliquant ce qui était attendu, codex m'a aussi guidé dans la compréhension des tâches à réaliser et à rédiger le document
