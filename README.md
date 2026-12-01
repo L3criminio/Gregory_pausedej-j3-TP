@@ -1,6 +1,6 @@
 # PauseDéj — J3 matin (architecture en classes du J2)
 
-État cible de fin de matinée, avant le TP autonome. Ce projet repart du véritable `nodejs_j2_final.zip` et reprend les fonctionnalités de la base J3 de référence. Aucun endpoint de changement de statut ni de file de préparation du TP n'est implémenté.
+Ce document décrit la base J3 du matin, issue de `nodejs_j2_final.zip`. Les ajouts du TP de l’après-midi sont présentés dans `README_RENDU.md`.
 
 ## Installation
 
