@@ -23,6 +23,7 @@ commandesRouter.use(authMiddleware.requireAuth);
 
 // Les routes statiques doivent précéder /:id.
 commandesRouter.get("/miennes", controller.getMiennes);
+commandesRouter.get("/a-preparer", reserveAuPersonnel, controller.getAPreparer);
 commandesRouter.get("/", reserveAuPersonnel, controller.getAll);
 commandesRouter.get("/:id", controller.getOneById);
 commandesRouter.post("/", authMiddleware.requireRole(Role.ETUDIANT), controller.createCommande);

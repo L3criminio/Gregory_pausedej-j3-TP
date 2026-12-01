@@ -24,6 +24,10 @@ export class CommandesService {
     return this.repo.getAllByUserId(userId);
   };
 
+  getAPreparer = () => {
+    return this.repo.getAPreparer();
+  };
+
   changerStatut = (rawId, body) => {
     const id = Number(rawId);
     if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id <= 0) {

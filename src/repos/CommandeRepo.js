@@ -1,4 +1,5 @@
 import { db } from "../db/connection.js";
+import { StatutCommande } from "../enums/StatutCommande.js";
 
 export class CommandeRepo {
   getAll = () => {
@@ -20,6 +21,14 @@ export class CommandeRepo {
     const commandes = db
       .prepare("SELECT id FROM commandes WHERE user_id = ? ORDER BY id DESC")
       .all(userId);
+
+    return commandes.map((commande) => this.getOneById(commande.id));
+  };
+
+  getAPreparer = () => {
+    const commandes = db
+      .prepare("SELECT id FROM commandes WHERE statut IN (?, ?) ORDER BY id ASC")
+      .all(StatutCommande.EN_ATTENTE, StatutCommande.EN_PREPARATION);
 
     return commandes.map((commande) => this.getOneById(commande.id));
   };
